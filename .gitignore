@@ -1,0 +1,6 @@
+data/
+node_modules/
+.vercel/
+.env*
+*.log
+.claude/settings.local.json

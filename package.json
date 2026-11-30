@@ -1,0 +1,12 @@
+{
+  "name": "math-whizz",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A talk-out-loud adding and taking-away app for young kids, with a Grown-ups progress page.",
+  "scripts": {
+    "start": "node serve.js"
+  },
+  "engines": {
+    "node": "22.x"
+  }
+}
