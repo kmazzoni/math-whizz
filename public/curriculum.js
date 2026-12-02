@@ -44,17 +44,20 @@ window.MathWhizz = (() => {
       lessons: [
         L('k-add5', 'Adding within 5 (pictures)', 'add', 'choice', add5, { n: 3, pics: true }),
         L('k-sub5', 'Taking away within 5 (pictures)', 'sub', 'choice', sub5, { n: 3, pics: true }),
+        L('k-add5n', 'Adding within 5 (no pictures)', 'add', 'choice', add5, { n: 3 }),
+        L('k-sub5n', 'Taking away within 5 (no pictures)', 'sub', 'choice', sub5, { n: 3 }),
         L('k-add10p', 'Adding within 10 (pictures)', 'add', 'choice', add10, { n: 3, pics: true }),
         L('k-sub10p', 'Taking away within 10 (pictures)', 'sub', 'choice', sub10, { n: 3, pics: true }),
         L('k-add10', 'Adding within 10', 'add', 'choice', add10),
         L('k-sub10', 'Taking away within 10', 'sub', 'choice', sub10),
+        // Typing the answer, no choices. (Ids kept from when these opened First grade, so earned stars stay.)
+        L('g1-add10', 'Typing: adding within 10', 'add', 'keypad', add10),
+        L('g1-sub10', 'Typing: taking away within 10', 'sub', 'keypad', sub10),
       ],
     },
     {
       id: 'g1', name: 'First grade', badge: '1', color: '#14b8a6', testMode: 'keypad',
       lessons: [
-        L('g1-add10', 'Typing: adding within 10', 'add', 'keypad', add10, { pics: true }),
-        L('g1-sub10', 'Typing: taking away within 10', 'sub', 'keypad', sub10, { pics: true }),
         L('g1-add20c', 'Adding within 20 (choices)', 'add', 'choice', add20),
         L('g1-sub20c', 'Taking away within 20 (choices)', 'sub', 'choice', sub20),
         L('g1-add20', 'Typing: adding within 20', 'add', 'keypad', add20),
@@ -98,8 +101,10 @@ window.MathWhizz = (() => {
 
   function starsFor(item, score) {
     if (item.type === 'test') return score >= 15 ? 3 : score >= 14 ? 2 : score >= 12 ? 1 : 0; // pass = 12 of 15
-    return score >= 10 ? 3 : score >= 8 ? 2 : score >= 6 ? 1 : 0; // pass = 6 of 10
+    return score >= 10 ? 3 : score >= 9 ? 2 : score >= 8 ? 1 : 0; // pass = 8 of 10
   }
+  // Fewest first-try right answers that pass (8 of 10 for a lesson, 12 of 15 for a Big Test).
+  const passScore = (item) => (item.type === 'test' ? 12 : 8);
 
-  return { GRADES, ITEMS, itemById, starsFor, LESSON_QUESTIONS, TEST_QUESTIONS };
+  return { GRADES, ITEMS, itemById, starsFor, passScore, LESSON_QUESTIONS, TEST_QUESTIONS };
 })();

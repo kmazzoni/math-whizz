@@ -1,6 +1,6 @@
 'use strict';
 (() => {
-  const { GRADES, ITEMS, starsFor } = window.MathWhizz;
+  const { GRADES, ITEMS, starsFor, passScore } = window.MathWhizz;
 
   // ---------- Helpers ----------
   const $ = (s, el = document) => el.querySelector(s);
@@ -87,13 +87,14 @@
   }
 
   const starsOf = (i) => save.stars[ITEMS[i].id] || 0;
-  const isUnlocked = (i) => i === 0 || starsOf(i - 1) >= 1;
   const totalStars = () => ITEMS.reduce((s, _, i) => s + starsOf(i), 0);
   const gradeDone = (gi) => starsOf(GRADES[gi].test.index) >= 1;
   function currentItem() {
     for (let i = 0; i < ITEMS.length; i++) if (!starsOf(i)) return i;
     return ITEMS.length - 1;
   }
+  // Open only when every lesson before it is passed, so no gaps can be skipped.
+  const isUnlocked = (i) => i <= currentItem();
 
   // ---------- Sound + voice ----------
   let actx = null;
@@ -368,7 +369,7 @@
         if (!isUnlocked(i)) {
           sfx('bad');
           shakeEl(n);
-          say(ITEMS[i].type === 'test' ? 'Finish all the lessons first, then take the big test!' : 'That one is locked. Finish the one before it first!');
+          say(ITEMS[i].type === 'test' ? 'Finish all the lessons first, then take the big test!' : 'That one is locked. Finish the glowing one first!');
           return;
         }
         sfx('tap');
@@ -438,6 +439,8 @@
 
   function nextQuestion() {
     if (game.q >= game.lvl.count) return finishLevel();
+    const misses = game.results.filter((r) => !r).length;
+    if (!game.offered && misses > game.lvl.count - passScore(game.lvl)) return offerRestart();
     game.cur = makeProblem(game.lvl, game.seen);
     game.tries = 0;
     game.typed = '';
@@ -446,6 +449,29 @@
     renderPlay();
     const intro = game.q === 0 && game.lvl.type === 'test' ? 'Big test! Show what you know! ' : '';
     setTimeout(() => { if (game && !game.locked) say(intro + speakText(game.cur.tokens)); }, 250);
+  }
+
+  // Too many misses to pass this time: offer a fresh start (or keep practicing).
+  function offerRestart() {
+    game.offered = true;
+    game.locked = true;
+    show(`
+      <div class="result">
+        <div class="owl">🦉</div>
+        <div class="score-row">${game.results.map((r) => `<i class="${r ? 'ok' : 'miss'}">${r ? '✔' : '•'}</i>`).join('')}</div>
+        <div class="result-btns">
+          <button class="btn big-btn go" id="restart" aria-label="Start over">🔁</button>
+          <button class="btn big-btn" id="keep" aria-label="Keep going">▶</button>
+        </div>
+      </div>
+    `);
+    setTimeout(() => say('This one is tricky! Tap the green button to start over and try again.'), 300);
+    $('#restart').onclick = () => {
+      sfx('tap');
+      recordAttempt(makeAttempt(false, 0)); // kept for the Grown-ups page
+      startLevel(game.i);
+    };
+    $('#keep').onclick = () => { sfx('tap'); nextQuestion(); };
   }
 
   // Objects to count. Adding: two groups. Taking away: one group with some crossed out.
@@ -644,7 +670,7 @@
         <div class="big-stars">${[0, 1, 2].map((k) => `<span class="${k < stars ? 'on' : ''}" style="animation-delay:${0.3 + k * 0.45}s">★</span>`).join('')}</div>
         <div class="score-row">${results.map((r) => `<i class="${r ? 'ok' : 'miss'}">${r ? '✔' : '•'}</i>`).join('')}</div>
         <div class="result-btns">
-          <button class="btn big-btn" id="again" aria-label="Play again">🔁</button>
+          <button class="btn big-btn ${stars ? '' : 'go'}" id="again" aria-label="Play again">🔁</button>
           ${canNext ? '<button class="btn big-btn go" id="next" aria-label="Next">▶</button>' : ''}
           <button class="btn big-btn" id="map" aria-label="Map">🗺️</button>
         </div>
@@ -653,11 +679,11 @@
     if (stars) { sfx('win'); confetti(milestone ? 200 : stars * 50); }
     const msg = allDone ? 'You passed the big test! You finished all the math! You are a math whiz!'
       : milestone ? `You passed the big test! You finished ${g.name} math! Hooray!`
-      : isTest ? 'So close! Practice some more, then try the big test again!'
+      : isTest ? 'So close! Tap the green button to try the big test again!'
       : stars === 3 ? 'Wow! Perfect! Three stars!' + nextUp
       : stars === 2 ? 'Great job! Two stars!' + nextUp
       : stars === 1 ? 'Good job! One star!' + nextUp
-      : 'Nice try! Let\'s practice this one again!';
+      : 'Nice try! Tap the green button to try this one again!';
     setTimeout(() => say(msg), 400);
 
     $('#again').onclick = () => { sfx('tap'); startLevel(i); };

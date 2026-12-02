@@ -91,6 +91,14 @@ Open the address it prints, enter your setup code, and create the family login. 
 - The Supabase tables can't be reached with Supabase's public key. Only the server's secret key can use them.
 - The local `data` folder is never uploaded (see `.vercelignore`).
 
+## How your child moves on
+
+- Only answers right on the **first try** count. A lesson is 10 problems and passes at **8 right** (9 earns 2 stars, 10 earns 3). A Big Test is 15 problems and passes at **12 right**.
+- Lessons open in order: each one opens only when every lesson before it is passed.
+- Once a lesson can't be passed anymore (too many misses), the owl offers to **start over** with a big green 🔁. Your child can also keep going for practice. A lesson that isn't passed ends with the same green 🔁 to try again.
+- Kindergarten moves from pictures, to no pictures, to typing the answer without choices.
+- Replays only ever raise stars and never lower them.
+
 ## The Grown-ups page
 
 On the home screen, **press and hold** the "Grown-ups" button at the bottom for a moment. You can also go to `/parent.html`. It shows:
